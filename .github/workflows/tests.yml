@@ -12,6 +12,21 @@ permissions:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        # Disposable database settings match phpunit.xml.
+        env:
+          POSTGRES_DB: notes_app_test
+          POSTGRES_USER: notes_user
+          POSTGRES_PASSWORD: postgres123
+        ports:
+          - '127.0.0.1:25433:5432'
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U notes_user -d notes_app_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
 
     steps:
       - name: Checkout code
@@ -24,6 +39,7 @@ jobs:
         with:
           php-version: '8.5'
           tools: composer:v2
+          extensions: pdo_pgsql
           coverage: none
 
       - name: Setup Node
